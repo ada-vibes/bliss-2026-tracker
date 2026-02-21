@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLISS 2026 — Commitment Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #1a1c1d;
+            --blue: #6495cf;
+            --coral: #f15a51;
+            --purple: #942192;
+            --white: #ffffff;
+            --light-gray: #f5f5f5;
+            --mid-gray: #e8e8e8;
+            --text-gray: #6b6b6b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 300;
+            color: var(--black);
+            background: var(--white);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── HERO ── */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 60px;
+            background: var(--black);
+            color: var(--white);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -200px;
+            right: -200px;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(100, 149, 207, 0.15) 0%, transparent 70%);
+        }
+
+        .hero-label {
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--blue);
+            margin-bottom: 30px;
+        }
+
+        .hero h1 {
+            font-weight: 300;
+            font-size: clamp(48px, 8vw, 90px);
+            line-height: 1.05;
+            max-width: 800px;
+        }
+
+        .hero h1 span {
+            color: var(--blue);
+        }
+
+        .hero-subtitle {
+            margin-top: 30px;
+            font-size: 16px;
+            color: rgba(255,255,255,0.6);
+            max-width: 500px;
+            line-height: 1.6;
+        }
+
+        .hero-date {
+            position: absolute;
+            top: 60px;
+            right: 60px;
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: rgba(255,255,255,0.4);
+        }
+
+        .hero-bliss {
+            position: absolute;
+            top: 60px;
+            left: 60px;
+        }
+
+        .hero-bliss img {
+            height: 36px;
+            width: auto;
+        }
+
+        /* ── STATS BAR ── */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1px;
+            background: var(--mid-gray);
+            border-bottom: 1px solid var(--mid-gray);
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 42px;
+            font-weight: 300;
+            color: var(--black);
+            line-height: 1;
+        }
+
+        .stat-number.blue { color: var(--blue); }
+        .stat-number.coral { color: var(--coral); }
+        .stat-number.purple { color: var(--purple); }
+
+        .stat-label {
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-gray);
+            margin-top: 10px;
+        }
+
+        /* ── SECTION HEADERS ── */
+        .section-header {
+            padding: 80px 60px 40px;
+        }
+
+        .section-header h2 {
+            font-weight: 300;
+            font-size: clamp(36px, 5vw, 64px);
+            line-height: 1.1;
+        }
+
+        .section-header .section-number {
+            font-size: 12px;
+            letter-spacing: 3px;
+            color: var(--blue);
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        .section-header p {
+            margin-top: 20px;
+            font-size: 15px;
+            color: var(--text-gray);
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        /* ── FILTERS ── */
+        .filters-container {
+            padding: 0 60px 40px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-label {
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-gray);
+            margin-right: 10px;
+        }
+
+        .filter-btn {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px;
+            font-weight: 400;
+            letter-spacing: 1px;
+            padding: 8px 18px;
+            border: 1px solid var(--mid-gray);
+            background: var(--white);
+            color: var(--text-gray);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--black);
+            color: var(--black);
+        }
+
+        .filter-btn.active {
+            background: var(--black);
+            border-color: var(--black);
+            color: var(--white);
+        }
+
+        .search-container {
+            padding: 0 60px 20px;
+        }
+
+        .search-input {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 300;
+            padding: 14px 20px;
+            border: 1px solid var(--mid-gray);
+            width: 100%;
+            max-width: 500px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--blue);
+        }
+
+        .search-input::placeholder {
+            color: #c0c0c0;
+        }
+
+        /* ── PRIORITY FILTERS ── */
+        .priority-filters {
+            padding: 0 60px 40px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .priority-btn {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 1px;
+            padding: 6px 14px;
+            border: 1px solid var(--mid-gray);
+            background: var(--white);
+            color: var(--text-gray);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .priority-btn:hover {
+            border-color: var(--black);
+            color: var(--black);
+        }
+
+        .priority-btn.active {
+            background: var(--coral);
+            border-color: var(--coral);
+            color: var(--white);
+        }
+
+        /* ── STATUS FILTERS ── */
+        .status-filters {
+            padding: 0 60px 40px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .status-btn {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 1px;
+            padding: 6px 14px;
+            border: 1px solid var(--mid-gray);
+            background: var(--white);
+            color: var(--text-gray);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .status-btn:hover {
+            border-color: var(--black);
+            color: var(--black);
+        }
+
+        .status-btn.active {
+            background: var(--purple);
+            border-color: var(--purple);
+            color: var(--white);
+        }
+
+        /* ── COMMITMENT CARDS ── */
+        .commitments-grid {
+            padding: 0 60px 80px;
+        }
+
+        .commitment-card {
+            display: grid;
+            grid-template-columns: 60px 1fr 180px 140px;
+            gap: 30px;
+            align-items: start;
+            padding: 30px 0;
+            border-top: 1px solid var(--mid-gray);
+            transition: background 0.2s;
+        }
+
+        .commitment-card:hover {
+            background: var(--light-gray);
+            margin: 0 -20px;
+            padding: 30px 20px;
+        }
+
+        .card-id {
+            font-size: 11px;
+            color: var(--text-gray);
+            letter-spacing: 1px;
+        }
+
+        .card-body h3 {
+            font-weight: 400;
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .meta-tag {
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            background: var(--light-gray);
+            color: var(--text-gray);
+        }
+
+        .meta-tag.people {
+            background: rgba(100, 149, 207, 0.1);
+            color: var(--blue);
+        }
+
+        .meta-tag.org {
+            background: rgba(148, 33, 146, 0.1);
+            color: var(--purple);
+        }
+
+        .card-category {
+            text-align: right;
+        }
+
+        .category-badge {
+            display: inline-block;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 5px 12px;
+            border: 1px solid;
+        }
+
+        .category-badge.funding { color: var(--coral); border-color: var(--coral); }
+        .category-badge.partnership { color: var(--blue); border-color: var(--blue); }
+        .category-badge.education { color: var(--purple); border-color: var(--purple); }
+        .category-badge.content { color: #2d8a6e; border-color: #2d8a6e; }
+        .category-badge.sponsorship { color: #c4851c; border-color: #c4851c; }
+        .category-badge.distribution { color: #4a7c91; border-color: #4a7c91; }
+        .category-badge.board { color: var(--black); border-color: var(--black); }
+        .category-badge.introduction { color: #8e8e8e; border-color: #8e8e8e; }
+        .category-badge.testimonial { color: #b07cc6; border-color: #b07cc6; }
+
+        .card-status-col {
+            text-align: right;
+        }
+
+        .status-badge {
+            display: inline-block;
+            font-size: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            font-weight: 500;
+        }
+
+        .status-badge.new { background: rgba(100, 149, 207, 0.12); color: var(--blue); }
+        .status-badge.confirmed { background: rgba(45, 138, 110, 0.12); color: #2d8a6e; }
+        .status-badge.in-progress { background: rgba(241, 90, 81, 0.12); color: var(--coral); }
+        .status-badge.noted { background: rgba(148, 33, 146, 0.1); color: var(--purple); }
+
+        .priority-indicator {
+            display: inline-block;
+            font-size: 9px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 6px;
+            color: var(--text-gray);
+        }
+
+        .priority-indicator.critical {
+            color: var(--coral);
+            font-weight: 500;
+        }
+
+        .priority-indicator.high {
+            color: var(--blue);
+        }
+
+        .card-amount {
+            font-size: 15px;
+            font-weight: 400;
+            color: var(--coral);
+            margin-top: 6px;
+        }
+
+        .card-date {
+            font-size: 11px;
+            color: var(--text-gray);
+            margin-top: 4px;
+        }
+
+        .card-owner {
+            font-size: 11px;
+            color: var(--blue);
+            margin-top: 4px;
+        }
+
+        .card-notes {
+            font-size: 12px;
+            color: var(--text-gray);
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        /* ── FUNDING SUMMARY ── */
+        .funding-section {
+            background: var(--black);
+            color: var(--white);
+            padding: 80px 60px;
+        }
+
+        .funding-section h2 {
+            font-weight: 300;
+            font-size: clamp(36px, 5vw, 56px);
+            margin-bottom: 50px;
+        }
+
+        .funding-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .funding-card {
+            border-left: 2px solid var(--blue);
+            padding: 20px 25px;
+        }
+
+        .funding-card .amount {
+            font-size: 28px;
+            font-weight: 300;
+            color: var(--blue);
+        }
+
+        .funding-card .source {
+            font-size: 13px;
+            color: rgba(255,255,255,0.7);
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .funding-card .status-tag {
+            display: inline-block;
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            margin-top: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.5);
+        }
+
+        .funding-card .status-tag.confirmed {
+            border-color: var(--blue);
+            color: var(--blue);
+        }
+
+        /* ── FOOTER ── */
+        .footer {
+            padding: 60px;
+            border-top: 1px solid var(--mid-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-left img {
+            height: 28px;
+            width: auto;
+        }
+
+        .footer-right {
+            font-size: 11px;
+            color: var(--text-gray);
+            letter-spacing: 1px;
+        }
+
+        /* ── RESULTS COUNT ── */
+        .results-count {
+            padding: 0 60px 20px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: var(--text-gray);
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 900px) {
+            .hero, .section-header, .filters-container, .search-container,
+            .priority-filters, .status-filters, .commitments-grid,
+            .funding-section, .footer {
+                padding-left: 30px;
+                padding-right: 30px;
+            }
+
+            .commitment-card {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .card-category, .card-status-col {
+                text-align: left;
+            }
+
+            .hero-date {
+                top: 30px;
+                right: 30px;
+            }
+
+            .hero-bliss {
+                top: 30px;
+                left: 30px;
+            }
+
+            .results-count {
+                padding-left: 30px;
+                padding-right: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<section class="hero">
+    <div class="hero-bliss"><img src="data:image/png;base64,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" alt="BLISS Summit"></div>
+    <div class="hero-date">NOSARA, COSTA RICA &mdash; FEBRUARY 2026</div>
+    <div class="hero-label">2026 Commitment Tracker</div>
+    <h1>Making freedom <span>investible.</span></h1>
+    <p class="hero-subtitle">96 commitments documented across funding, partnerships, education, content, and more &mdash; tracked in real time by the BLISS stewardship team.</p>
+</section>
+
+<!-- ── STATS ── -->
+<div class="stats-bar">
+    <div class="stat-card">
+        <div class="stat-number">96</div>
+        <div class="stat-label">Total Commitments</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number blue">$10M+</div>
+        <div class="stat-label">Capital Identified</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number coral">12</div>
+        <div class="stat-label">Funding Commitments</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number purple">24</div>
+        <div class="stat-label">Partnerships</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">16</div>
+        <div class="stat-label">Education</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number blue">6</div>
+        <div class="stat-label">Sponsorships</div>
+    </div>
+</div>
+
+<!-- ── FUNDING SUMMARY ── -->
+<section class="funding-section">
+    <h2>Capital deployed &amp; committed.</h2>
+    <div class="funding-grid">
+        <div class="funding-card">
+            <div class="amount">$10,000,000</div>
+            <div class="source">Property dedicated for freedom and liberty in Liberia</div>
+            <div class="status-tag">New</div>
+        </div>
+        <div class="funding-card">
+            <div class="amount">$150,000</div>
+            <div class="source">Viviana Clare &mdash; Sponsorship for BLISS 2027</div>
+            <div class="status-tag confirmed">Confirmed</div>
+        </div>
+        <div class="funding-card">
+            <div class="amount">$60,000</div>
+            <div class="source">Paul Itoi &mdash; Funding confirmed</div>
+            <div class="status-tag confirmed">Confirmed</div>
+        </div>
+        <div class="funding-card">
+            <div class="amount">$15,000</div>
+            <div class="source">Scott Foreman &mdash; Half of Elena Vives' $30K film</div>
+            <div class="status-tag confirmed">Confirmed</div>
+        </div>
+        <div class="funding-card">
+            <div class="amount">$5,000</div>
+            <div class="source">Jeff Grosshandler &mdash; Additional commitment for 2026</div>
+            <div class="status-tag confirmed">Confirmed</div>
+        </div>
+        <div class="funding-card">
+            <div class="amount">TBD</div>
+            <div class="source">Jack Dorsey &mdash; Co-host stewardship level BLISS 2027 (anonymous)</div>
+            <div class="status-tag confirmed">Confirmed</div>
+        </div>
+        <div class="funding-card">
+            <div class="amount">TBD</div>
+            <div class="source">Prominent US family office &mdash; Medical research partnership</div>
+            <div class="status-tag">New</div>
+        </div>
+        <div class="funding-card">
+            <div class="amount">TBD</div>
+            <div class="source">Natasha Dolby &mdash; Non-philanthropic investment vehicles for freedom</div>
+            <div class="status-tag">New</div>
+        </div>
+        <div class="funding-card">
+            <div class="amount">TBD</div>
+            <div class="source">TRF + NED &mdash; Teaming on Iran</div>
+            <div class="status-tag">New</div>
+        </div>
+    </div>
+</section>
+
+<!-- ── COMMITMENTS TABLE ── -->
+<section>
+    <div class="section-header">
+        <div class="section-number">Full Tracker</div>
+        <h2>All commitments.</h2>
+        <p>Every commitment, collaboration, and connection documented by the BLISS stewardship team during BLISS Summit 2026.</p>
+    </div>
+
+    <div class="search-container">
+        <input type="text" class="search-input" id="searchInput" placeholder="Search by name, organization, or keyword...">
+    </div>
+
+    <div class="filters-container">
+        <span class="filter-label">Category</span>
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="Funding">Funding</button>
+        <button class="filter-btn" data-filter="Partnership">Partnership</button>
+        <button class="filter-btn" data-filter="Education">Education</button>
+        <button class="filter-btn" data-filter="Content/Film">Content / Film</button>
+        <button class="filter-btn" data-filter="Sponsorship">Sponsorship</button>
+        <button class="filter-btn" data-filter="Distribution">Distribution</button>
+        <button class="filter-btn" data-filter="Board/Leadership">Board</button>
+        <button class="filter-btn" data-filter="Introduction">Introductions</button>
+        <button class="filter-btn" data-filter="Testimonial">Testimonial</button>
+    </div>
+
+    <div class="priority-filters">
+        <span class="filter-label">Priority</span>
+        <button class="priority-btn active" data-priority="all">All</button>
+        <button class="priority-btn" data-priority="Critical">Critical</button>
+        <button class="priority-btn" data-priority="High">High</button>
+        <button class="priority-btn" data-priority="Medium">Medium</button>
+        <button class="priority-btn" data-priority="Low">Low</button>
+    </div>
+
+    <div class="status-filters">
+        <span class="filter-label">Status</span>
+        <button class="status-btn active" data-status="all">All</button>
+        <button class="status-btn" data-status="New">New</button>
+        <button class="status-btn" data-status="Confirmed">Confirmed</button>
+        <button class="status-btn" data-status="In Progress">In Progress</button>
+        <button class="status-btn" data-status="Noted">Noted</button>
+    </div>
+
+    <div class="results-count" id="resultsCount">Showing 96 commitments</div>
+
+    <div class="commitments-grid" id="commitmentsGrid">
+        <!-- Cards injected by JS -->
+    </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer class="footer">
+    <div class="footer-left"><img src="data:image/png;base64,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" alt="BLISS Summit"></div>
+    <div class="footer-right">2026 COMMITMENT TRACKER &mdash; INTERNAL DOCUMENT</div>
+</footer>
+
+<script>
+const commitments = [
+  {id:1,date:"2/2/26",category:"Education",commitment:"Cornell University creating case study and blueprint of the Bolivian Cuidemos el Voto program",people:"Jucumari, Maxwell School contacts",org:"Cornell University, Maxwell School, Jucumari",amount:"",status:"New",owner:"Nia Demming",priority:"High",notes:"Blueprint for civic engagement replication"},
+  {id:2,date:"2/2/26",category:"Funding",commitment:"Max Reynolds and ASC to bring five new family offices to Freedom Academy funding",people:"Max Reynolds",org:"ASC",amount:"",status:"New",owner:"Max Reynolds",priority:"High",notes:"5 new family offices targeted"},
+  {id:3,date:"2/2/26",category:"Introduction",commitment:"Cayetana asked Damon Wilson for help in Spain — parliamentary support",people:"Cayetana, Damon Wilson",org:"NED",amount:"",status:"New",owner:"Miguel Pacheco",priority:"Medium",notes:""},
+  {id:4,date:"2/2/26",category:"Introduction",commitment:"Elizabeth (Lissa) Hanckel speaking with Faisal Saeed Al Mutar",people:"Lissa Hanckel, Faisal Saeed Al Mutar",org:"",amount:"",status:"New",owner:"",priority:"Low",notes:"Noteworthy conversation observed"},
+  {id:5,date:"2/2/26",category:"Introduction",commitment:"Cayetana and Sofia Zander building relationship — beach outing and speaker rehearsal",people:"Cayetana, Sofia Zander",org:"",amount:"",status:"New",owner:"Valeria Gallegos",priority:"Medium",notes:"Strong personal connection forming"},
+  {id:6,date:"2/2/26",category:"Introduction",commitment:"Victor Navarro and Lilian Tintori discussing Maria Corina",people:"Victor Navarro, Lilian Tintori",org:"",amount:"",status:"New",owner:"",priority:"Medium",notes:"Venezuela-related discussion"},
+  {id:7,date:"2/2/26",category:"Introduction",commitment:"Alex Gladstein and Fadi talking about screenings — left together",people:"Alex Gladstein, Fadi",org:"HRF",amount:"",status:"New",owner:"",priority:"Low",notes:""},
+  {id:8,date:"2/2/26",category:"Content/Film",commitment:"Zarifa and Scott from CL going to make a new movie together",people:"Zarifa, Scott (CL)",org:"",amount:"",status:"New",owner:"",priority:"High",notes:"New film project commitment"},
+  {id:9,date:"2/2/26",category:"Introduction",commitment:"Need to connect Alejandro Cacace to Venezuelans for deregulation and inflation lessons",people:"Alejandro Cacace",org:"",amount:"",status:"New",owner:"Gabriel Baeza",priority:"Medium",notes:"For future Venezuelan government transition"},
+  {id:10,date:"2/2/26",category:"Funding",commitment:"Natasha Dolby interested in non-philanthropic investment vehicles for freedom",people:"Natasha Dolby",org:"",amount:"TBD",status:"New",owner:"Nia Demming",priority:"High",notes:"Business investment interest beyond philanthropy"},
+  {id:11,date:"2/2/26",category:"Education",commitment:"Alberto Trejos and Andy Valenciano have case studies for businesses in at-risk democracies",people:"Alberto Trejos, Andy Valenciano",org:"",amount:"",status:"New",owner:"Nia Demming",priority:"Medium",notes:"M&E on democracy project impact — data sharing"},
+  {id:12,date:"2/2/26",category:"Content/Film",commitment:"Alvaro wants to bring a new filmmaker every year to Freedom Cinema",people:"Alvaro Salas",org:"TRF",amount:"",status:"New",owner:"Alvaro Salas",priority:"Medium",notes:"Annual filmmaker initiative"},
+  {id:13,date:"2/2/26",category:"Content/Film",commitment:"Rob Chatfield to choose network for Elena Vives film post-production",people:"Rob Chatfield, Elena Vives",org:"Freedom to Choose Network",amount:"",status:"New",owner:"Andy Bruna",priority:"High",notes:"Film post-production funding"},
+  {id:14,date:"2/2/26",category:"Distribution",commitment:"General HR McMaster agreed to help with Freedom Academy distribution",people:"General HR McMaster",org:"",amount:"",status:"New",owner:"Valeria Gallegos",priority:"High",notes:"Similar synergies — post-BLISS call scheduled"},
+  {id:15,date:"2/2/26",category:"Content/Film",commitment:"Rob Chatfield and Rosa Maria Paya to work together on Cuba regime film",people:"Rob Chatfield, Rosa Maria Paya",org:"",amount:"",status:"New",owner:"Andy Bruna",priority:"High",notes:"Film about Cuban regime"},
+  {id:16,date:"2/2/26",category:"Content/Film",commitment:"Rob Chatfield to finish Ema Vibez film",people:"Rob Chatfield, Ema Vibez",org:"",amount:"",status:"New",owner:"Nia Demming",priority:"High",notes:"Film completion commitment"},
+  {id:17,date:"2/2/26",category:"Education",commitment:"Marvellous Ways FA cohort",people:"Marvellous Ways team",org:"Freedom Academy",amount:"",status:"New",owner:"Nia Demming",priority:"High",notes:"New FA cohort"},
+  {id:18,date:"2/2/26",category:"Education",commitment:"Cornell x Nicaraguan dissident cohort",people:"Cornell contacts, Nicaraguan dissidents",org:"Cornell University",amount:"",status:"New",owner:"Nia Demming",priority:"High",notes:"New dissident education cohort"},
+  {id:19,date:"2/2/26",category:"Partnership",commitment:"Rachel Riedl, Felix Mara, and Felipe wanting to collaborate",people:"Rachel Riedl, Felix Mara, Felipe",org:"",amount:"",status:"New",owner:"Noemi Salas Boyer",priority:"Medium",notes:"Collaboration details TBD"},
+  {id:20,date:"2/2/26",category:"Partnership",commitment:"Dojo Coding and Pablo Nostr to host a Hackathon together — hire tech freedom kids — Nostr to sponsor Blockchain Jungle",people:"Dojo Coding, Pablo Nostr",org:"Dojo Coding, Nostr, Blockchain Jungle",amount:"",status:"New",owner:"Andy Bruna",priority:"High",notes:"Hackathon + event sponsorship"},
+  {id:21,date:"2/2/26",category:"Introduction",commitment:"First Lady of Malta wants lunch with Alvaro and Noemi in Malta with Fadi",people:"First Lady Malta, Alvaro, Noemi, Fadi",org:"",amount:"",status:"New",owner:"Noemi Salas Boyer",priority:"High",notes:"High-level diplomatic meeting"},
+  {id:22,date:"2/2/26",category:"Partnership",commitment:"Potential hackathon about coding for freedom causes",people:"",org:"",amount:"",status:"New",owner:"Alejandro Rivas",priority:"Medium",notes:""},
+  {id:23,date:"2/2/26",category:"Education",commitment:"Junta de estudiantes UCR — Javier Mesalles connection",people:"Javier Mesalles",org:"UCR",amount:"",status:"New",owner:"Alejandro Rivas",priority:"Medium",notes:"Student council connection"},
+  {id:24,date:"2/2/26",category:"Partnership",commitment:"Hackathon — Alex Gladstein x Gustavo Flores x University of Maryland students taking FA",people:"Alex Gladstein, Gustavo Flores",org:"HRF, University of Maryland",amount:"",status:"New",owner:"Nia Demming",priority:"High",notes:"Cross-institutional hackathon with FA students"},
+  {id:25,date:"2/3/26",category:"Funding",commitment:"Paul Itoi offering to pay bootcamp grads directly for continued support",people:"Paul Itoi",org:"",amount:"",status:"New",owner:"Alejandro Rivas",priority:"High",notes:"Direct payment commitment for graduates"},
+  {id:26,date:"2/3/26",category:"Education",commitment:"Gustavo Flores wants to collaborate with FA — send students to Maryland, connect to his students, include in seminars/courses",people:"Gustavo Flores",org:"University of Maryland",amount:"",status:"New",owner:"Mila",priority:"High",notes:"Student exchange + course integration"},
+  {id:27,date:"2/3/26",category:"Partnership",commitment:"Augusto Rodriguez wants to connect us with artist cousin for Freedom and Community — Art and Community",people:"Augusto Rodriguez",org:"Le Fauves",amount:"",status:"New",owner:"Mila",priority:"Medium",notes:"Art collaboration for Freedom and Community"},
+  {id:28,date:"2/3/26",category:"Education",commitment:"Rosa Maria Paya and Agustin Etchebarne discussing getting younger people into freedom certificate",people:"Rosa Maria Paya, Agustin Etchebarne",org:"",amount:"",status:"New",owner:"Isabel Obon",priority:"Medium",notes:"Youth recruitment for certificate"},
+  {id:29,date:"2/3/26",category:"Education",commitment:"Obi interested in doing the freedom certificate",people:"Obi",org:"",amount:"",status:"New",owner:"Isabel Obon",priority:"Medium",notes:"New certificate participant"},
+  {id:30,date:"2/3/26",category:"Education",commitment:"Texas Tech — Elen and Mark — Marvellous Ways partnership for TCU",people:"Elen, Mark",org:"Texas Tech, TCU",amount:"",status:"New",owner:"Andy Bruna",priority:"High",notes:"University partnership"},
+  {id:31,date:"2/3/26",category:"Funding",commitment:"Jeff Grosshandler committed to $5K more for this year",people:"Jeff Grosshandler",org:"",amount:"$5,000",status:"New",owner:"Noemi Salas Boyer",priority:"High",notes:"Additional funding commitment"},
+  {id:32,date:"2/3/26",category:"Funding",commitment:"Ryan Swagar — life-changing experience — extremely wealthy — connected to cancer/medical philanthropists — wants call with Tim or Alvaro to bring more funders",people:"Ryan Swagar",org:"",amount:"TBD",status:"New",owner:"Tim / Alvaro",priority:"High",notes:"Major potential funder — connected to philanthropist network"},
+  {id:33,date:"2/3/26",category:"Distribution",commitment:"Jody Weiss suggests coordinating campaigns with MrBeast (tens of millions followers) — can introduce us — newsletter reaching 500 family offices",people:"Jody Weiss, MrBeast",org:"",amount:"",status:"New",owner:"Alejandro Rivas",priority:"Critical",notes:"Massive distribution potential + 500 family office reach"},
+  {id:34,date:"2/3/26",category:"Partnership",commitment:"TRF and NED teaming to work on Iran — dollar amount TBD",people:"",org:"TRF, NED",amount:"TBD",status:"New",owner:"Laura Ucros Tellez",priority:"High",notes:""},
+  {id:35,date:"2/3/26",category:"Education",commitment:"Gustavo Flores implementing FA into Maryland courses — potential scholarships for CR kids — hackathon",people:"Gustavo Flores",org:"University of Maryland",amount:"",status:"New",owner:"Valeria Gallegos",priority:"High",notes:"Confirmation of FA/Maryland integration"},
+  {id:36,date:"2/3/26",category:"Partnership",commitment:"General HR McMaster to connect us to two organizations",people:"General HR McMaster",org:"",amount:"",status:"New",owner:"Gabriel Baeza",priority:"High",notes:"Organization names TBD — need follow-up"},
+  {id:37,date:"2/3/26",category:"Sponsorship",commitment:"Ryan Swagar bringing Mt. Joy next year",people:"Ryan Swagar",org:"Mt. Joy",amount:"",status:"New",owner:"",priority:"Medium",notes:"Entertainment/cultural addition for BLISS 2027"},
+  {id:38,date:"2/3/26",category:"Funding",commitment:"Dread making a donation to FA",people:"Dread",org:"Freedom Academy",amount:"TBD",status:"New",owner:"",priority:"Medium",notes:"Donation amount TBD"},
+  {id:39,date:"2/3/26",category:"Distribution",commitment:"Titi Uribe — FA distribution",people:"Titi Uribe",org:"Freedom Academy",amount:"",status:"New",owner:"Nia Demming",priority:"High",notes:"Distribution channel"},
+  {id:40,date:"2/4/26",category:"Introduction",commitment:"Rob Roudi and Heather Gilbert exchanging numbers — discussing Bitcoin and AI",people:"Rob Roudi, Heather Gilbert",org:"",amount:"",status:"New",owner:"",priority:"Low",notes:"Tech discussion connection"},
+  {id:41,date:"2/4/26",category:"Education",commitment:"Axel Kaiser ready to help Universidad de la Libertad — professor, academic director, board member",people:"Axel Kaiser",org:"Universidad de la Libertad",amount:"",status:"New",owner:"Laura Ucros Tellez",priority:"High",notes:"Multi-role commitment from dinner conversation"},
+  {id:42,date:"2/4/26",category:"Partnership",commitment:"Mariano Mayer to introduce us to Mercado Libre founders — priority job recruiting for graduates — open door at his VC + portfolio companies",people:"Mariano Mayer",org:"Mercado Libre, Mariano Mayer VC",amount:"",status:"New",owner:"Laura Ucros Tellez",priority:"Critical",notes:"Job pipeline for graduates — similar to Grupo Salinas/Mexico model"},
+  {id:43,date:"2/4/26",category:"Distribution",commitment:"Enrique Uribe — distribution of FA with education programs + funding through CRUSA",people:"Enrique Uribe",org:"CRUSA, Freedom Academy",amount:"TBD",status:"New",owner:"Nia Demming",priority:"High",notes:"Distribution + funding dual commitment"},
+  {id:44,date:"2/4/26",category:"Partnership",commitment:"Jack Mallers and Paul Itoi talking about collaborating",people:"Jack Mallers, Paul Itoi",org:"",amount:"",status:"New",owner:"Mila",priority:"Medium",notes:"Details TBD"},
+  {id:45,date:"2/4/26",category:"Sponsorship",commitment:"4 new sponsors for BLISS secured",people:"TBD",org:"",amount:"TBD",status:"New",owner:"Alvaro Salas",priority:"Critical",notes:"4 new sponsors confirmed"},
+  {id:46,date:"2/4/26",category:"Funding",commitment:"One of most prominent US family offices wants to partner on medical research",people:"TBD",org:"",amount:"TBD",status:"New",owner:"Alvaro Salas",priority:"Critical",notes:"Major family office — medical research partnership"},
+  {id:47,date:"2/4/26",category:"Partnership",commitment:"Partnership with Stanford and MIT on the way",people:"",org:"Stanford, MIT",amount:"",status:"In Progress",owner:"Alvaro Salas",priority:"Critical",notes:"Elite university partnerships"},
+  {id:48,date:"2/4/26",category:"Partnership",commitment:"Partnership with NED signed",people:"",org:"NED",amount:"",status:"Confirmed",owner:"Alvaro Salas",priority:"Critical",notes:"Formally signed partnership"},
+  {id:49,date:"2/4/26",category:"Partnership",commitment:"General HR McMaster and Rod Roudi continuing conversations on AI and security around Rod's project",people:"General HR McMaster, Rod Roudi",org:"",amount:"",status:"New",owner:"Jimmyr Centeno",priority:"High",notes:"AI and security project"},
+  {id:50,date:"2/4/26",category:"Partnership",commitment:"Daniel — Dojo Coding — freedom and football with Saprissa",people:"Daniel",org:"Dojo Coding, Saprissa",amount:"",status:"New",owner:"Nia Demming",priority:"Medium",notes:"Sports + tech + freedom"},
+  {id:51,date:"2/4/26",category:"Partnership",commitment:"Rachel Riedl and General HR McMaster talking about collaboration",people:"Rachel Riedl, General HR McMaster",org:"Cornell, Stanford",amount:"",status:"New",owner:"Cecilia Obon",priority:"High",notes:"Academic-security collaboration"},
+  {id:52,date:"2/4/26",category:"Distribution",commitment:"Soccer as distribution avenue for Freedom Academy",people:"",org:"Freedom Academy",amount:"",status:"New",owner:"Rene Angel",priority:"Medium",notes:"Strategic distribution idea"},
+  {id:53,date:"2/4/26",category:"Funding",commitment:"Scott Foreman covering half of Elena's $30K",people:"Scott Foreman, Elena Vives",org:"",amount:"$15,000",status:"Confirmed",owner:"Valeria Gallegos",priority:"Critical",notes:"Film funding — confirmed"},
+  {id:54,date:"2/4/26",category:"Partnership",commitment:"Steph Lips wants to send daughter as volunteer for Freedom and Community",people:"Steph Lips",org:"Freedom and Community",amount:"",status:"New",owner:"Mila",priority:"Medium",notes:"Volunteer commitment"},
+  {id:55,date:"2/4/26",category:"Education",commitment:"Agustin Etchebarne wants to do a 35-person cohort of FA",people:"Agustin Etchebarne",org:"Freedom Academy",amount:"",status:"New",owner:"Nia Demming",priority:"High",notes:"35-person cohort commitment"},
+  {id:56,date:"2/4/26",category:"Partnership",commitment:"Titi Uribe committed to helping Ryan get boats in tax-free",people:"Titi Uribe, Ryan",org:"",amount:"",status:"New",owner:"Nia Demming",priority:"Medium",notes:"Logistics/business support"},
+  {id:57,date:"2/4/26",category:"Education",commitment:"Tom O'Toole committed to supporting Anaise through Cornell's research network",people:"Tom O'Toole, Anaise",org:"Cornell University",amount:"",status:"New",owner:"Noemi Salas Boyer",priority:"High",notes:"Research support commitment"},
+  {id:58,date:"2/4/26",category:"Distribution",commitment:"Walter Kissling — FA distribution with TECHO",people:"Walter Kissling",org:"TECHO, Freedom Academy",amount:"",status:"New",owner:"Nia Demming",priority:"High",notes:"NGO distribution channel"},
+  {id:59,date:"2/4/26",category:"Partnership",commitment:"Noelyne wants to help Anaise with research",people:"Noelyne, Anaise",org:"",amount:"",status:"New",owner:"Noemi Salas Boyer",priority:"Medium",notes:"Research support"},
+  {id:60,date:"2/4/26",category:"Partnership",commitment:"Zarifa wants to help professionalize framework/documentation",people:"Zarifa",org:"",amount:"",status:"New",owner:"Noemi Salas Boyer",priority:"Medium",notes:"Organizational capacity building"},
+  {id:61,date:"2/4/26",category:"Partnership",commitment:"Thomas Pacchia hosting speed daters in NYC or DC",people:"Thomas Pacchia",org:"",amount:"",status:"New",owner:"Noemi Salas Boyer",priority:"Medium",notes:"Networking hosting commitment"},
+  {id:62,date:"2/4/26",category:"Education",commitment:"Tom O'Toole — impact evaluation with Anna + Navalny students group hosted at Cornell",people:"Tom O'Toole, Anna",org:"Cornell University",amount:"",status:"New",owner:"Noemi Salas Boyer",priority:"High",notes:"Impact eval + student hosting"},
+  {id:63,date:"2/4/26",category:"Introduction",commitment:"Tom wants to introduce Rachel Riedl to Anaise",people:"Tom O'Toole, Rachel Riedl, Anaise",org:"Cornell University",amount:"",status:"New",owner:"Noemi Salas Boyer",priority:"Medium",notes:"Key introduction"},
+  {id:64,date:"2/4/26",category:"Partnership",commitment:"Jhanisse to support Ryan Bombard",people:"Jhanisse, Ryan Bombard",org:"",amount:"",status:"New",owner:"Noemi Salas Boyer",priority:"Medium",notes:""},
+  {id:65,date:"2/4/26",category:"Partnership",commitment:"Rob Michael wants to help with tech cost and logistics (via Fadi)",people:"Rob Michael, Fadi",org:"",amount:"",status:"New",owner:"Noemi Salas Boyer",priority:"High",notes:"Tech infrastructure support"},
+  {id:66,date:"2/4/26",category:"Partnership",commitment:"ATAK protocol to be introduced by Rob Michael to Ryan Bombard",people:"Rob Michael, Ryan Bombard",org:"",amount:"",status:"New",owner:"Noemi Salas Boyer",priority:"High",notes:"Technology transfer for freedom ops"},
+  {id:67,date:"2/4/26",category:"Education",commitment:"Zarifa wants to learn from Anna to expand education format to Afghanistan",people:"Zarifa, Anna",org:"",amount:"",status:"New",owner:"Noemi Salas Boyer",priority:"High",notes:"Afghanistan education expansion"},
+  {id:68,date:"2/4/26",category:"Content/Film",commitment:"Zarifa wants to connect Elena Vives with her Netflix producer",people:"Zarifa, Elena Vives",org:"Netflix",amount:"",status:"New",owner:"Noemi Salas Boyer",priority:"High",notes:"Major film distribution connection"},
+  {id:69,date:"2/4/26",category:"Distribution",commitment:"Walter Kissling to connect us with TECHO and Lifting Hands for Community and Freedom",people:"Walter Kissling",org:"TECHO, Lifting Hands International",amount:"",status:"New",owner:"Alessia Contolini",priority:"High",notes:"NGO partnership for community programs"},
+  {id:70,date:"2/4/26",category:"Funding",commitment:"$10 million property dedicated for freedom and liberty in Liberia",people:"",org:"",amount:"$10,000,000",status:"New",owner:"Nia Demming",priority:"Critical",notes:"Massive asset commitment"},
+  {id:71,date:"2/4/26",category:"Funding",commitment:"Max Reynolds signing up to Bomberos de Nosara monthly payment for Casa Banana",people:"Max Reynolds",org:"Bomberos de Nosara",amount:"TBD",status:"New",owner:"Nia Demming",priority:"Medium",notes:"Monthly recurring donation"},
+  {id:72,date:"2/4/26",category:"Testimonial",commitment:"Roberto Salinas says BLISS is easily in his top 3 events ever attended",people:"Roberto Salinas",org:"",amount:"",status:"Noted",owner:"Alessia Contolini",priority:"",notes:"High praise from major figure"},
+  {id:73,date:"2/4/26",category:"Testimonial",commitment:"Mauricio Garita said the same — top event",people:"Mauricio Garita",org:"",amount:"",status:"Noted",owner:"Gabriel Baeza",priority:"",notes:""},
+  {id:74,date:"2/4/26",category:"Funding",commitment:"Jody Weiss — lots of introductions to family offices — meeting booked next week",people:"Jody Weiss",org:"",amount:"TBD",status:"In Progress",owner:"Nia Demming",priority:"Critical",notes:"Meeting scheduled — family office introductions"},
+  {id:75,date:"2/4/26",category:"Partnership",commitment:"NED-HRF-TRF-WLC collaboration agreement — call next week for NED global brief",people:"Damon Wilson, Alex Gladstein, Leopoldo, Laura",org:"NED, HRF, TRF, WLC",amount:"",status:"In Progress",owner:"Laura Ucros Tellez",priority:"Critical",notes:"Multi-org coordination — NED analysis + HRF/TRF agility + WLC network"},
+  {id:76,date:"2/4/26",category:"Partnership",commitment:"Fadi to pay for or get Blink concierge software free for next year",people:"Fadi",org:"Blink",amount:"",status:"New",owner:"Nia Demming",priority:"Medium",notes:"Event tech for BLISS 2027"},
+  {id:77,date:"2/4/26",category:"Partnership",commitment:"Ryan Bombard to start fire brigade with Jhanisse in Bolivia",people:"Ryan Bombard, Jhanisse",org:"",amount:"",status:"New",owner:"Max Reynolds",priority:"High",notes:"Bolivia community project"},
+  {id:78,date:"2/4/26",category:"Partnership",commitment:"Rodrigo Soto + Mark Haywood + Gallegos doing coffee and social projects collab",people:"Rodrigo Soto, Mark Haywood",org:"",amount:"",status:"New",owner:"Valeria Gallegos",priority:"Medium",notes:"Expanding in coming weeks"},
+  {id:79,date:"2/4/26",category:"Funding",commitment:"Jeff Grosshandler bringing 5 more family offices",people:"Jeff Grosshandler",org:"",amount:"TBD",status:"New",owner:"Nia Demming",priority:"Critical",notes:"5 additional family offices"},
+  {id:80,date:"2/5/26",category:"Sponsorship",commitment:"Viviana Clare $150K sponsorship for next year",people:"Viviana Clare",org:"",amount:"$150,000",status:"Confirmed",owner:"Nia Demming",priority:"Critical",notes:"Major sponsorship confirmed"},
+  {id:81,date:"2/7/26",category:"Sponsorship",commitment:"Jack Dorsey committed to sponsor at co-host stewardship level for BLISS 2027 (anonymously)",people:"Jack Dorsey",org:"",amount:"TBD",status:"Confirmed",owner:"Alvaro Salas",priority:"Critical",notes:"Anonymous co-host stewardship"},
+  {id:82,date:"2/7/26",category:"Sponsorship",commitment:"Felipe Rodriguez new platinum steward",people:"Felipe Rodriguez",org:"",amount:"TBD",status:"Confirmed",owner:"Alvaro Salas",priority:"High",notes:"New platinum level steward"},
+  {id:83,date:"2/7/26",category:"Education",commitment:"Maryland School of Public Policy confirmed partnership",people:"",org:"University of Maryland",amount:"",status:"Confirmed",owner:"Alvaro Salas",priority:"High",notes:"Academic partnership confirmed"},
+  {id:84,date:"2/7/26",category:"Sponsorship",commitment:"Ninfa Salinas confirmed stewardship for next year",people:"Ninfa Salinas",org:"",amount:"TBD",status:"Confirmed",owner:"Alvaro Salas",priority:"High",notes:"Values family office focus on freedom/democracy"},
+  {id:85,date:"2/7/26",category:"Sponsorship",commitment:"Jeff Grosshandler and Gilded Iguana in for another 3 years",people:"Jeff Grosshandler",org:"Gilded Iguana",amount:"TBD",status:"Confirmed",owner:"Nia Demming",priority:"Critical",notes:"3-year commitment + bringing more family offices"},
+  {id:86,date:"2/7/26",category:"Board/Leadership",commitment:"General HR McMaster accepted invitation to serve on board of DemoLab and TRF — condition to add value to FA",people:"General HR McMaster",org:"DemoLab, TRF, Freedom Academy",amount:"",status:"Confirmed",owner:"Alvaro Salas",priority:"Critical",notes:"Board member + FA champion"},
+  {id:87,date:"2/7/26",category:"Education",commitment:"General HR McMaster — post-BLISS call about Freedom Academy",people:"General HR McMaster",org:"Freedom Academy",amount:"",status:"New",owner:"Alvaro Salas",priority:"High",notes:"Alvaro leading with Max and Nia"},
+  {id:88,date:"2/8/26",category:"Content/Film",commitment:"Dread wants to expand Elena Vives' work — requested info to share",people:"Dread, Elena Vives",org:"",amount:"",status:"New",owner:"Valeria Gallegos",priority:"Medium",notes:"Personalized email being sent with film link"},
+  {id:89,date:"2/12/26",category:"Education",commitment:"Jack Mallers offered Gabriel Calzada to be professor in Bitcoin masters at Universidad de Hesperides",people:"Jack Mallers, Gabriel Calzada",org:"Universidad de Hesperides",amount:"",status:"New",owner:"",priority:"High",notes:"Academic position offer"},
+  {id:90,date:"2/13/26",category:"Content/Film",commitment:"Cayetana, Axel Kaiser, and Ninfa Salinas all agreed to be guests on General HR McMaster's podcast",people:"Cayetana, Axel Kaiser, Ninfa Salinas, General HR McMaster",org:"",amount:"",status:"Confirmed",owner:"Valeria Gallegos",priority:"High",notes:"3 podcast guest commitments"},
+  {id:91,date:"2/13/26",category:"Content/Film",commitment:"General HR McMaster to get Ivan Duque on his podcast too",people:"General HR McMaster, Ivan Duque",org:"",amount:"",status:"New",owner:"Valeria Gallegos",priority:"Medium",notes:"Follow-up from previous BLISS — post-comms failed last time"},
+  {id:92,date:"2/13/26",category:"Board/Leadership",commitment:"HR McMaster — member of the board of TRF (confidential)",people:"General HR McMaster",org:"TRF",amount:"",status:"Confirmed",owner:"Alvaro Salas",priority:"Critical",notes:"Confidential board appointment"},
+  {id:93,date:"2/13/26",category:"Funding",commitment:"Paul confirmed with $60K",people:"Paul Itoi",org:"",amount:"$60,000",status:"Confirmed",owner:"Alvaro Salas",priority:"Critical",notes:"Major funding confirmed"},
+  {id:94,date:"2/4/26",category:"Partnership",commitment:"Rob and Max in talks to apply ATAK to nonviolent protests for spatial awareness",people:"Rob Michael, Max Reynolds",org:"",amount:"",status:"New",owner:"Max Reynolds",priority:"High",notes:"Technology for nonviolent movement support"},
+  {id:95,date:"2/4/26",category:"Testimonial",commitment:"Gabriel Calzada said this is the best event he has attended in his life",people:"Gabriel Calzada",org:"",amount:"",status:"Noted",owner:"Alvaro Salas",priority:"",notes:"Strongest possible endorsement"},
+  {id:96,date:"2/11/26",category:"Testimonial",commitment:"Bitcoin Park folks said BLISS was 'goals' for all events they want to launch",people:"Bitcoin Park team",org:"Bitcoin Park",amount:"",status:"Noted",owner:"Gabriel Baeza",priority:"",notes:"Industry benchmark recognition"}
+];
+
+// ── Render Cards ──
+function renderCards(data) {
+    const grid = document.getElementById('commitmentsGrid');
+    const count = document.getElementById('resultsCount');
+
+    if (data.length === 0) {
+        grid.innerHTML = '<p style="padding:40px 0;color:var(--text-gray);font-size:14px;">No commitments match your filters.</p>';
+        count.textContent = 'No commitments found';
+        return;
+    }
+
+    count.textContent = `Showing ${data.length} commitment${data.length !== 1 ? 's' : ''}`;
+
+    grid.innerHTML = data.map(c => {
+        const catClass = c.category.toLowerCase().replace(/\//g, '');
+        const statusClass = c.status.toLowerCase().replace(' ', '-');
+        const priorityClass = c.priority ? c.priority.toLowerCase() : '';
+
+        return `
+        <div class="commitment-card">
+            <div>
+                <div class="card-id">${String(c.id).padStart(2,'0')}</div>
+                <div class="card-date">${c.date}</div>
+            </div>
+            <div class="card-body">
+                <h3>${c.commitment}</h3>
+                <div class="card-meta">
+                    ${c.people ? `<span class="meta-tag people">${c.people}</span>` : ''}
+                    ${c.org ? `<span class="meta-tag org">${c.org}</span>` : ''}
+                </div>
+                ${c.amount ? `<div class="card-amount">${c.amount}</div>` : ''}
+                ${c.owner ? `<div class="card-owner">Owner: ${c.owner}</div>` : ''}
+                ${c.notes ? `<div class="card-notes">${c.notes}</div>` : ''}
+            </div>
+            <div class="card-category">
+                <span class="category-badge ${catClass}">${c.category}</span>
+            </div>
+            <div class="card-status-col">
+                <span class="status-badge ${statusClass}">${c.status}</span>
+                ${c.priority ? `<div class="priority-indicator ${priorityClass}">${c.priority}</div>` : ''}
+            </div>
+        </div>`;
+    }).join('');
+}
+
+// ── Filters ──
+let activeCategory = 'all';
+let activePriority = 'all';
+let activeStatus = 'all';
+let searchTerm = '';
+
+function applyFilters() {
+    let filtered = commitments;
+
+    if (activeCategory !== 'all') {
+        filtered = filtered.filter(c => c.category === activeCategory);
+    }
+    if (activePriority !== 'all') {
+        filtered = filtered.filter(c => c.priority === activePriority);
+    }
+    if (activeStatus !== 'all') {
+        filtered = filtered.filter(c => c.status === activeStatus);
+    }
+    if (searchTerm) {
+        const s = searchTerm.toLowerCase();
+        filtered = filtered.filter(c =>
+            c.commitment.toLowerCase().includes(s) ||
+            c.people.toLowerCase().includes(s) ||
+            c.org.toLowerCase().includes(s) ||
+            c.notes.toLowerCase().includes(s) ||
+            c.owner.toLowerCase().includes(s)
+        );
+    }
+
+    renderCards(filtered);
+}
+
+// Category filter buttons
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCategory = btn.dataset.filter;
+        applyFilters();
+    });
+});
+
+// Priority filter buttons
+document.querySelectorAll('.priority-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.priority-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activePriority = btn.dataset.priority;
+        applyFilters();
+    });
+});
+
+// Status filter buttons
+document.querySelectorAll('.status-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeStatus = btn.dataset.status;
+        applyFilters();
+    });
+});
+
+// Search
+document.getElementById('searchInput').addEventListener('input', (e) => {
+    searchTerm = e.target.value;
+    applyFilters();
+});
+
+// Initial render
+renderCards(commitments);
+</script>
+
+</body>
+</html>
